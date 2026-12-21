@@ -375,7 +375,10 @@ did not ask you to modify the code, then ignore the code.
         # Create a response message stream
         try:
             response_stream = await llm().messages.create(
-                model="claude-sonnet-4-5",
+                model="claude-sonnet-5-5",
+                # Sonnet 5.5 thinks by default, but the chat stream only handles
+                # text deltas. "between_tools" is how Sonnet 5.5 turns thinking off.
+                thinking={"type": "between_tools"},
                 system=[
                     {
                         "type": "text",
