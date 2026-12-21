@@ -14,13 +14,11 @@ from urllib.parse import parse_qs
 
 from anthropic import APIStatusError, AsyncAnthropic, RateLimitError
 from anthropic.types import CacheControlEphemeralParam, MessageParam
-from app_utils import load_dotenv
-from htmltools import Tag
+from app_utils import add_class_to_sidebar_layout, load_dotenv
 from langfuse import get_client
 from local_types import MessageParam2
 from opentelemetry.instrumentation.anthropic import AnthropicInstrumentor
 from shiny import App, Inputs, Outputs, Session, reactive, render, ui
-from shiny.ui._card import CardItem
 
 # from signature import validate_email_server, validate_email_ui
 
@@ -221,15 +219,7 @@ app_ui = ui.page_sidebar(
 )
 
 
-for child in app_ui.children:
-    if isinstance(child, Tag) and child.has_class("bslib-page-sidebar"):
-        for child in child.children:
-            if isinstance(child, CardItem) and cast(Tag, child._item).has_class(
-                "bslib-sidebar-layout"
-            ):
-                cast(Tag, child._item).add_class("chat-full-width")
-                break
-        break
+add_class_to_sidebar_layout(app_ui, "chat-full-width")
 
 
 def server(input: Inputs, output: Outputs, session: Session):

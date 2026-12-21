@@ -92,6 +92,12 @@ just borrowed from the `:checked` state for switches.*/
   border-color: var(--bslib-card-border-color, transparent);
 }
 
+/* The fill layout sets `flex: 0 0 auto` on the messages, which stops them from
+   shrinking, so a long conversation overflowed the card instead of scrolling. */
+.bslib-sidebar-layout.chat-full-width > .sidebar shiny-chat-messages {
+  flex: 0 1 auto;
+}
+
 .bslib-sidebar-layout.chat-full-width > .sidebar shiny-chat-input {
   margin-top: 1em;
 }
