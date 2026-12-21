@@ -376,9 +376,11 @@ did not ask you to modify the code, then ignore the code.
         try:
             response_stream = await llm().messages.create(
                 model="claude-sonnet-5-5",
-                # Sonnet 5.5 thinks by default, but the chat stream only handles
-                # text deltas. "between_tools" is how Sonnet 5.5 turns thinking off.
-                thinking={"type": "between_tools"},
+                # At low effort the model rarely thinks, so replies start quickly.
+                # Thinking tokens count toward max_tokens. The pinned anthropic SDK
+                # predates the output_config argument, hence extra_body.
+                thinking={"type": "adaptive"},
+                extra_body={"output_config": {"effort": "low"}},
                 system=[
                     {
                         "type": "text",
@@ -388,7 +390,7 @@ did not ask you to modify the code, then ignore the code.
                 ],
                 messages=messages,
                 stream=True,
-                max_tokens=3000,
+                max_tokens=16000,
             )
         except Exception as e:
             await check_for_overload(e)
@@ -410,6 +412,13 @@ did not ask you to modify the code, then ignore the code.
                         ...
                         # Uncomment to view other chunks, which include response metadata
                         # print(json.dumps(chunk.model_dump(), indent=2))
+                    # The chat raises on any non-text delta (thinking_delta,
+                    # signature_delta), so thinking stays out of the UI.
+                    if (
+                        chunk.type == "content_block_delta"
+                        and chunk.delta.type != "text_delta"
+                    ):
+                        continue
                     yield chunk
                 # print("")
             except Exception as e:
