@@ -376,10 +376,9 @@ did not ask you to modify the code, then ignore the code.
         try:
             response_stream = await llm().messages.create(
                 model="claude-sonnet-5-5",
-                # At low effort the model rarely thinks, so replies start quickly.
-                # Thinking tokens count toward max_tokens. The pinned anthropic SDK
-                # predates the output_config argument, hence extra_body.
-                thinking={"type": "adaptive"},
+                # At low effort the model skips thinking on most requests, so
+                # replies start fast. The pinned anthropic SDK has no
+                # output_config argument.
                 extra_body={"output_config": {"effort": "low"}},
                 system=[
                     {
@@ -390,6 +389,7 @@ did not ask you to modify the code, then ignore the code.
                 ],
                 messages=messages,
                 stream=True,
+                # Thinking tokens count toward this limit.
                 max_tokens=16000,
             )
         except Exception as e:
@@ -412,8 +412,8 @@ did not ask you to modify the code, then ignore the code.
                         ...
                         # Uncomment to view other chunks, which include response metadata
                         # print(json.dumps(chunk.model_dump(), indent=2))
-                    # The chat raises on any non-text delta (thinking_delta,
-                    # signature_delta), so thinking stays out of the UI.
+                    # shinychat 0.2.9 raises on non-text deltas (thinking,
+                    # signature), so thinking can't be shown in the chat yet.
                     if (
                         chunk.type == "content_block_delta"
                         and chunk.delta.type != "text_delta"
