@@ -375,7 +375,12 @@ did not ask you to modify the code, then ignore the code.
         # Create a response message stream
         try:
             response_stream = await llm().messages.create(
-                model="claude-sonnet-4-5",
+                model="claude-sonnet-5-5",
+                # Thinking isn't displayed (see the stream filter below), so users
+                # only experience it as a delay before the reply. Low effort keeps
+                # thinking rare; higher effort adds long pauses on harder prompts.
+                # The pinned anthropic SDK has no output_config argument.
+                extra_body={"output_config": {"effort": "low"}},
                 system=[
                     {
                         "type": "text",
@@ -385,7 +390,7 @@ did not ask you to modify the code, then ignore the code.
                 ],
                 messages=messages,
                 stream=True,
-                max_tokens=3000,
+                max_tokens=16000,
             )
         except Exception as e:
             await check_for_overload(e)
@@ -407,6 +412,13 @@ did not ask you to modify the code, then ignore the code.
                         ...
                         # Uncomment to view other chunks, which include response metadata
                         # print(json.dumps(chunk.model_dump(), indent=2))
+                    # The chat component raises on non-text deltas (thinking,
+                    # signature), which would abort the reply mid-stream.
+                    if (
+                        chunk.type == "content_block_delta"
+                        and chunk.delta.type != "text_delta"
+                    ):
+                        continue
                     yield chunk
                 # print("")
             except Exception as e:

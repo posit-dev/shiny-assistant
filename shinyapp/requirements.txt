@@ -1,18 +1,21 @@
-shiny>=1.9.0
-python-dotenv
-tokenizers
-anthropic
+# shinychat 0.3+ removed Chat.messages(format=, token_limits=), which app.py uses.
+shiny==1.11.0
+shinychat==0.2.9
+htmltools==0.7.0
+python-dotenv==1.2.4
+tokenizers==0.23.3
+anthropic==0.59.0
 
 # For emails
-google-auth
-google-auth-oauthlib
-google-auth-httplib2
-google-api-python-client
-markdown
-pandas
-requests
+google-auth==2.63.7
+google-auth-oauthlib==1.6.0
+google-auth-httplib2==0.4.4
+google-api-python-client==2.204.1
+markdown==3.11.4
+pandas==3.1.2
+requests==2.34.2
 
 # For instrumentation
-openai
-langfuse
-opentelemetry-instrumentation-anthropic
+openai==3.74.1
+langfuse==5.3.0
+opentelemetry-instrumentation-anthropic==0.64.1
